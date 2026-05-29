@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Integral Solver PWA</title>
+
+<link rel="manifest" href="manifest.json">
+
+<!-- Fuente moderna -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- MathJax -->
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<!-- Nerdamer -->
+<script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/all.min.js"></script>
+
+<style>
+
+/* RESET */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+/* BODY */
+
+body{
+    min-height:100vh;
+
+    background:
+    linear-gradient(135deg,#0f172a,#111827,#1e3a8a);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    padding:20px;
+
+    overflow:hidden;
+}
+
+/* EFECTOS DE FONDO */
+
+body::before{
+    content:'';
+
+    position:absolute;
+
+    width:500px;
+    height:500px;
+
+    background:#3b82f6;
+
+    border-radius:50%;
+
+    top:-200px;
+    left:-200px;
+
+    filter:blur(120px);
+
+    opacity:0.4;
+}
+
+body::after{
+    content:'';
+
+    position:absolute;
+
+    width:400px;
+    height:400px;
+
+    background:#06b6d4;
+
+    border-radius:50%;
+
+    bottom:-150px;
+    right:-150px;
+
+    filter:blur(120px);
+
+    opacity:0.4;
+}
+
+/* CONTENEDOR PRINCIPAL */
+
+.container{
+    position:relative;
+
+    width:100%;
+    max-width:1250px;
+
+    height:92vh;
+
+    background:rgba(17,24,39,0.92);
+
+    backdrop-filter:blur(15px);
+
+    border:1px solid rgba(255,255,255,0.08);
+
+    border-radius:30px;
+
+    overflow:hidden;
+
+    display:flex;
+
+    box-shadow:
+    0 0 40px rgba(0,0,0,0.6),
+    0 0 80px rgba(59,130,246,0.25);
+
+    z-index:10;
+}
+
+/* MENU */
+
+.menu{
+    width:260px;
+
+    background:rgba(15,23,42,0.95);
+
+    border-right:1px solid rgba(255,255,255,0.08);
+
+    padding:25px;
+
+    display:flex;
+    flex-direction:column;
+
+    gap:14px;
+
+    overflow-y:auto;
+}
+
+/* TITULO MENU */
+
+.logo{
+    text-align:center;
+
+    margin-bottom:20px;
+
+    font-size:26px;
+
+    font-weight:700;
+
+    color:#60a5fa;
+}
+
+/* BOTONES MENU */
+
+.menu button{
+    border:none;
+
+    background:#1e293b;
+
+    color:white;
+
+    padding:15px;
+
+    border-radius:14px;
+
+    cursor:pointer;
+
+    transition:0.3s;
+
+    font-size:15px;
+
+    font-weight:500;
+}
+
+.menu button:hover{
+    background:linear-gradient(135deg,#3b82f6,#06b6d4);
+
+    transform:translateX(5px);
+
+    box-shadow:
+    0 0 20px rgba(59,130,246,0.4);
+}
+
+/* PANEL PRINCIPAL */
+
+.solver-box{
+    flex:1;
+
+    padding:35px;
+
+    overflow-y:auto;
+}
+
+/* TITULO */
+
+#moduleTitle{
+    font-size:38px;
+
+    margin-bottom:25px;
+
+    color:white;
+
+    font-weight:700;
+}
+
+/* INPUT */
+
+textarea{
+    width:100%;
+
+    height:130px;
+
+    background:#0f172a;
+
+    border:2px solid #334155;
+
+    border-radius:18px;
+
+    color:white;
+
+    padding:20px;
+
+    font-size:22px;
+
+    resize:none;
+
+    transition:0.3s;
+
+    margin-bottom:25px;
+}
+
+textarea:focus{
+    outline:none;
+
+    border-color:#3b82f6;
+
+    box-shadow:
+    0 0 25px rgba(59,130,246,0.3);
+}
+
+/* TECLADO */
+
+.keyboard{
+    display:flex;
+    flex-wrap:wrap;
+
+    gap:12px;
+
+    margin-bottom:25px;
+}
+
+.keyboard button{
+    border:none;
+
+    background:#1e293b;
+
+    color:white;
+
+    padding:14px 22px;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    transition:0.3s;
+
+    font-size:16px;
+
+    font-weight:500;
+}
+
+.keyboard button:hover{
+    background:#2563eb;
+
+    transform:scale(1.05);
+}
+
+/* BOTONES */
+
+.buttons{
+    display:flex;
+
+    gap:15px;
+
+    margin-bottom:30px;
+}
+
+.buttons button{
+    border:none;
+
+    padding:15px 28px;
+
+    border-radius:14px;
+
+    font-size:16px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:0.3s;
+
+    color:white;
+}
+
+.solve{
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+}
+
+.clear{
+    background:linear-gradient(135deg,#ef4444,#dc2626);
+}
+
+.buttons button:hover{
+    transform:scale(1.05);
+
+    box-shadow:
+    0 0 25px rgba(255,255,255,0.15);
+}
+
+/* TARJETAS */
+
+.history,
+.procedure,
+.result{
+    background:#111827;
+
+    border:1px solid rgba(255,255,255,0.06);
+
+    border-radius:20px;
+
+    padding:25px;
+
+    margin-bottom:25px;
+
+    box-shadow:
+    inset 0 0 20px rgba(255,255,255,0.02);
+}
+
+/* TITULOS */
+
+.history h3,
+.procedure h3,
+.result h3{
+    color:#60a5fa;
+
+    margin-bottom:15px;
+
+    font-size:22px;
+}
+
+/* TEXTO */
+
+#steps,
+#result,
+#history{
+    color:#e5e7eb;
+
+    font-size:18px;
+
+    line-height:1.7;
+}
+
+/* SCROLL */
+
+::-webkit-scrollbar{
+    width:10px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#3b82f6;
+
+    border-radius:10px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:950px){
+
+    body{
+        overflow:auto;
+    }
+
+    .container{
+        flex-direction:column;
+
+        height:auto;
+    }
+
+    .menu{
+        width:100%;
+
+        flex-direction:row;
+
+        overflow-x:auto;
+    }
+
+    .menu button{
+        min-width:150px;
+    }
+
+    #moduleTitle{
+        font-size:28px;
+    }
+}
+
+</style>
+
+<script>
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- MENU -->
+
+    <div class="menu">
+
+        <div class="logo">
+            ∫ Solver
+        </div>
+
+        <button onclick="openModule('algebraica')">Algebraica</button>
+
+        <button onclick="openModule('seno')">Seno</button>
+
+        <button onclick="openModule('coseno')">Coseno</button>
+
+        <button onclick="openModule('tangente')">Tangente</button>
+
+        <button onclick="openModule('logaritmo')">Logaritmo</button>
+
+        <button onclick="openModule('exponencial')">Exponencial</button>
+
+        <button onclick="openModule('sustitucion')">Sustitución</button>
+
+        <button onclick="openModule('partes')">Por Partes</button>
+
+        <button onclick="openModule('fracciones')">Fracciones Parciales</button>
+
+    </div>
+
+    <!-- CONTENIDO -->
+
+    <div class="solver-box">
+
+        <h2 id="moduleTitle">
+            ∫ Integral Solver Educativo
+        </h2>
+
+        <!-- INPUT -->
+
+        <textarea
+        id="integralInput"
+        placeholder="Ejemplo: x^2*sin(x)">
+        </textarea>
+
+        <!-- TECLADO -->
+
+        <div class="keyboard">
+
+            <button onclick="insertText('sin()')">sin</button>
+
+            <button onclick="insertText('cos()')">cos</button>
+
+            <button onclick="insertText('tan()')">tan</button>
+
+            <button onclick="insertText('ln()')">ln</button>
+
+            <button onclick="insertText('e^()')">e</button>
+
+            <button onclick="insertText('^')">^</button>
+
+            <button onclick="insertText('sqrt()')">√</button>
+
+            <button onclick="insertText('pi')">π</button>
+
+        </div>
+
+        <!-- BOTONES -->
+
+        <div class="buttons">
+
+            <button class="solve" onclick="solveIntegral()">
+                Resolver
+            </button>
+
+            <button class="clear" onclick="clearAll()">
+                Limpiar
+            </button>
+
+        </div>
+
+        <!-- HISTORIAL -->
+
+        <div class="history">
+
+            <h3>📚 Historial</h3>
+
+            <div id="history">
+                No hay historial todavía...
+            </div>
+
+        </div>
+
+        <!-- PROCEDIMIENTO -->
+
+        <div class="procedure">
+
+            <h3>🧠 Procedimiento</h3>
+
+            <div id="steps">
+                Aquí aparecerán los pasos...
+            </div>
+
+        </div>
+
+        <!-- RESULTADO -->
+
+        <div class="result">
+
+            <h3>✅ Resultado</h3>
+
+            <div id="result">
+                Resultado de la integral...
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SCRIPTS -->
+
+<script>
+
+function insertText(text){
+
+    const input = document.getElementById('integralInput');
+
+    input.value += text;
+}
+
+function clearAll(){
+
+    document.getElementById('integralInput').value='';
+
+    document.getElementById('steps').innerHTML='';
+
+    document.getElementById('result').innerHTML='';
+
+}
+
+function openModule(module){
+
+    document.getElementById('moduleTitle').innerHTML =
+    '∫ Módulo: ' + module;
+}
+
+function solveIntegral(){
+
+    const input =
+    document.getElementById('integralInput').value;
+
+    if(input.trim()===''){
+
+        alert('Escribe una integral');
+        return;
+    }
+
+    try{
+
+        const result =
+        nerdamer.integrate(input,'x').toString();
+
+        document.getElementById('steps').innerHTML=
+        `
+        1. Se detectó la función:
+        <br><br>
+        ${input}
+        <br><br>
+        2. Aplicando integración simbólica...
+        <br><br>
+        3. Resultado encontrado correctamente.
+        `;
+
+        document.getElementById('result').innerHTML=
+        `
+        \\[
+        \\int ${input}dx = ${result}
+        \\]
+        `;
+
+        MathJax.typeset();
+
+        saveHistory(input,result);
+
+    }catch(error){
+
+        document.getElementById('result').innerHTML=
+        'Error al resolver la integral.';
+    }
+}
+
+function saveHistory(expression,result){
+
+    const history =
+    document.getElementById('history');
+
+    const item =
+    document.createElement('div');
+
+    item.style.marginBottom='12px';
+
+    item.innerHTML=
+    `
+    <b>${expression}</b>
+    <br>
+    = ${result}
+    `;
+
+    history.prepend(item);
+}
+
+</script>
+
+</body>
+</html>
